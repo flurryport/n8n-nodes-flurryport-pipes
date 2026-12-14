@@ -1,0 +1,66 @@
+{
+  "name": "n8n-nodes-flurryport-pipes",
+  "version": "0.1.0",
+  "description": "Receive webhooks on an n8n with no public address. FlurryPORT gives the sender a URL, answers at once and holds each event until n8n collects it, in order.",
+  "license": "MIT",
+  "keywords": [
+    "n8n-community-node-package",
+    "flurryport",
+    "pipes",
+    "webhook",
+    "trigger",
+    "self-hosted"
+  ],
+  "homepage": "https://flurryport.io/docs",
+  "bugs": {
+    "url": "https://github.com/flurryport/n8n-nodes-flurryport-pipes/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/flurryport/n8n-nodes-flurryport-pipes.git"
+  },
+  "author": {
+    "name": "Spill Coffee LLC",
+    "email": "me@spill.coffee"
+  },
+  "main": "index.js",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "test": "npm run build && node --test tests/base62.test.mjs tests/events.test.mjs tests/endpoint.test.mjs tests/trigger.test.mjs tests/held-events.test.mjs",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/FlurryPortPipesApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/FlurryPortPipes/FlurryPortPipesTrigger.node.js",
+      "dist/nodes/FlurryPortPipes/FlurryPortPipes.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "^0.57.4",
+    "@types/node": "22.10.2",
+    "eslint": "9.39.4",
+    "n8n-workflow": "1.82.0",
+    "prettier": "3.8.3",
+    "release-it": "20.2.0",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
