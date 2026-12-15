@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-flurryport-pipes",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Receive webhooks on an n8n with no public address. FlurryPORT gives the sender a URL, answers at once and holds each event until n8n collects it, in order.",
   "license": "MIT",
   "keywords": [
@@ -11,7 +11,7 @@
     "trigger",
     "self-hosted"
   ],
-  "homepage": "https://flurryport.io/docs",
+  "homepage": "https://flurryport.io/docs/pipes/n8n",
   "bugs": {
     "url": "https://github.com/flurryport/n8n-nodes-flurryport-pipes/issues"
   },

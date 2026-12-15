@@ -18,7 +18,7 @@ once and keeps the request. n8n collects what arrived, on its own poll times.
 
 To use it you need a FlurryPORT account. [Create one free](https://flurryport.io/register?ref=n8n).
 
-Help: [flurryport.io/docs](https://flurryport.io/docs).
+Help: [flurryport.io/docs/pipes/n8n](https://flurryport.io/docs/pipes/n8n).
 
 ## How it works
 

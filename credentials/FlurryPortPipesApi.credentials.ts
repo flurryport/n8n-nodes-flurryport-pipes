@@ -12,7 +12,7 @@ export class FlurryPortPipesApi implements ICredentialType {
     light: 'file:../nodes/FlurryPortPipes/flurryport-pipes.svg',
     dark: 'file:../nodes/FlurryPortPipes/flurryport-pipes.dark.svg',
   };
-  documentationUrl = 'https://flurryport.io/docs';
+  documentationUrl = 'https://flurryport.io/docs/pipes/n8n';
   properties: INodeProperties[] = [
     {
       displayName: 'Access Token',
