@@ -292,3 +292,51 @@ test('the Pipes node finds an endpoint by name and never makes one', async () =>
   const [passed] = await pipes.execute.call(executeContext(api, { params: named('Refunds'), continueOnFail: true }));
   assert.match(passed[0].json.error, /has no endpoint named "Refunds"/);
 });
+
+const { searchProjects, projectOf } = await import('../dist/nodes/FlurryPortPipes/listing.js');
+
+test('the project is one field with two modes, from the list or by id, and the list shows projects by name', async () => {
+  for (const node of [trigger, pipes]) {
+    const field = node.description.properties.find((p) => p.name === 'project');
+    assert.equal(field.type, 'resourceLocator', 'n8n saves the name beside the id, so a past run shows the name');
+    assert.deepEqual(field.modes.map((m) => m.name), ['list', 'id']);
+    assert.equal(field.modes[0].typeOptions.searchListMethod, 'searchProjects');
+    assert.ok(node.methods.listSearch.searchProjects);
+    assert.equal(node.methods.loadOptions, undefined, 'no plain list is left that saves an id alone');
+    const endpoint = node.description.properties.find((p) => p.name === 'endpoint');
+    assert.deepEqual(endpoint.typeOptions.loadOptionsDependsOn, ['project.value'], 'the endpoint list is read again when the project changes');
+  }
+
+  const api = new FakeFlurryPort();
+  const { results } = await searchProjects.call(pollContext(api));
+  assert.deepEqual(results.map((r) => r.name), ['Shop']);
+  assert.match(results[0].value, /^[0-9A-Za-z]+$/, 'the id in the form the API takes in a path');
+  assert.equal((await searchProjects.call(pollContext(api), 'sho')).results.length, 1);
+  assert.equal((await searchProjects.call(pollContext(api), 'refunds')).results.length, 0);
+});
+
+test('the project is read the same from the field and from a bare id saved by 0.1.1', async () => {
+  const fromList = { __rl: true, mode: 'list', value: PROJECT, cachedResultName: 'Shop' };
+  const byId = { __rl: true, mode: 'id', value: ` ${PROJECT} ` };
+  assert.equal(projectOf(fromList), PROJECT);
+  assert.equal(projectOf(byId), PROJECT);
+  assert.equal(projectOf(PROJECT), PROJECT, 'a workflow saved before the field changed, or an expression');
+  assert.equal(projectOf(undefined), '');
+
+  const inProject = (api) => api.calls.filter((c) => c.path.startsWith('/api/v1/projects/'));
+  for (const project of [PROJECT, fromList, byId]) {
+    const polled = new FakeFlurryPort();
+    await poll(polled, { state: {}, params: { project } });
+    assert.ok(inProject(polled).length > 0);
+    assert.ok(inProject(polled).every((c) => c.path.startsWith(`/api/v1/projects/${PROJECT}/`)));
+
+    const fetched = new FakeFlurryPort();
+    await pipes.execute.call(executeContext(fetched, { params: { project } }));
+    assert.ok(inProject(fetched).length > 0);
+    assert.ok(inProject(fetched).every((c) => c.path.startsWith(`/api/v1/projects/${PROJECT}/`)));
+
+    const listed = new FakeFlurryPort();
+    const { results } = await searchEndpoints.call({ ...pollContext(listed), getCurrentNodeParameter: () => project });
+    assert.equal(results.length, 1);
+  }
+});

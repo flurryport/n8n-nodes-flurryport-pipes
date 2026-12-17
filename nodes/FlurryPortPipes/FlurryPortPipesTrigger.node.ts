@@ -3,7 +3,7 @@ import { NodeApiError, NodeConnectionType, NodeOperationError } from 'n8n-workfl
 import { baseUrlOf, describe, FROM_THE_BEGINNING, get, isPassing, listAfter, listNewest, MAX_PAGE, type HttpOutcome } from './api';
 import { choiceKey, resolveEndpoint, type ResolvedEndpoint } from './endpoint';
 import { placeholderItem, receivedAtMs } from './events';
-import { allowanceOf, endpointChoiceOf, getProjects, searchEndpoints, whereProperties, type PlanAnswer } from './listing';
+import { allowanceOf, endpointChoiceOf, projectOf, searchEndpoints, searchProjects, whereProperties, type PlanAnswer } from './listing';
 import { accepted, countHeld, deliver, heldItem, type Where } from './reader';
 
 /** What the trigger keeps between polls, in n8n's saved data for this node. */
@@ -120,10 +120,10 @@ export class FlurryPortPipesTrigger implements INodeType {
     ],
   };
 
-  methods = { loadOptions: { getProjects }, listSearch: { searchEndpoints } };
+  methods = { listSearch: { searchProjects, searchEndpoints } };
 
   async poll(this: IPollFunctions): Promise<INodeExecutionData[][] | null> {
-    const project = this.getNodeParameter('project') as string;
+    const project = projectOf(this.getNodeParameter('project'));
     const baseUrl = await baseUrlOf(this);
     const choice = endpointChoiceOf(this.getNodeParameter('endpoint', ''));
     const whenHeld = this.getNodeParameter('whenHeld', 'deliver') as 'deliver' | 'hold';

@@ -3,7 +3,7 @@ import { NodeApiError, NodeConnectionType, NodeOperationError } from 'n8n-workfl
 import { baseUrlOf, describe, FROM_THE_BEGINNING, listAfter, MAX_PAGE } from './api';
 import { choiceKey, resolveEndpoint, type Resolution } from './endpoint';
 import type { CaptureRow } from './events';
-import { endpointChoiceOf, getProjects, searchEndpoints, whereProperties } from './listing';
+import { endpointChoiceOf, projectOf, searchEndpoints, searchProjects, whereProperties } from './listing';
 import { deliver, type Where } from './reader';
 
 /** The most events one input item fetches, whatever is asked: a bound on one execution's memory. */
@@ -101,7 +101,7 @@ export class FlurryPortPipes implements INodeType {
     ],
   };
 
-  methods = { loadOptions: { getProjects }, listSearch: { searchEndpoints } };
+  methods = { listSearch: { searchProjects, searchEndpoints } };
 
   async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
     const inputs = this.getInputData();
@@ -112,7 +112,7 @@ export class FlurryPortPipes implements INodeType {
     const settledBy = new Map<string, Resolution>();
 
     for (let i = 0; i < inputs.length; i++) {
-      const project = String(this.getNodeParameter('project', i, '') ?? '');
+      const project = projectOf(this.getNodeParameter('project', i, ''));
       const choice = endpointChoiceOf(this.getNodeParameter('endpoint', i, ''));
       const key = choiceKey(project, choice);
       let settled = settledBy.get(key);
